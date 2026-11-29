@@ -1,3 +1,4 @@
+
 package com.thenargroup.tetrapakproductionanalytics
 
 import android.app.Activity
@@ -10,7 +11,6 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.app.Activity
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -45,7 +45,10 @@ class MainActivity : Activity() {
             ): Boolean {
                 val url = request?.url ?: return false
                 val scheme = url.scheme ?: return false
-                if (scheme == "http" || scheme == "https" || scheme == "mailto" || scheme == "tel") {
+
+                if (scheme == "http" || scheme == "https" ||
+                    scheme == "mailto" || scheme == "tel"
+                ) {
                     return try {
                         startActivity(Intent(Intent.ACTION_VIEW, url))
                         true
@@ -65,8 +68,12 @@ class MainActivity : Activity() {
             ): Boolean {
                 fileChooserCallback?.onReceiveValue(null)
                 fileChooserCallback = filePathCallback
+
                 val intent = fileChooserParams?.createIntent()
-                    ?: Intent(Intent.ACTION_GET_CONTENT).apply { type = "*/*" }
+                    ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                        type = "*/*"
+                    }
+
                 return try {
                     startActivityForResult(intent, FILE_CHOOSER_REQUEST)
                     true
@@ -86,12 +93,20 @@ class MainActivity : Activity() {
     }
 
     @Deprecated("Deprecated in Android, retained for WebView file chooser compatibility")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?
+    ) {
         super.onActivityResult(requestCode, resultCode, data)
+
         if (requestCode == FILE_CHOOSER_REQUEST) {
-            val result = if (resultCode == Activity.RESULT_OK && data?.data != null) {
+            val result = if (
+                resultCode == Activity.RESULT_OK && data?.data != null
+            ) {
                 arrayOf(data.data!!)
             } else null
+
             fileChooserCallback?.onReceiveValue(result)
             fileChooserCallback = null
         }
@@ -104,8 +119,11 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (::webView.isInitialized && webView.canGoBack()) webView.goBack()
-        else super.onBackPressed()
+        if (::webView.isInitialized && webView.canGoBack()) {
+            webView.goBack()
+        } else {
+            super.onBackPressed()
+        }
     }
 
     override fun onDestroy() {
